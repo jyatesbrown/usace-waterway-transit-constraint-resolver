@@ -1,6 +1,34 @@
-# USACE Inland Waterway Transit Constraint Resolver
+# Army Corps Lock Status, Queues & River Notices by Route
 
-You supply an inland-waterway route. The Actor checks it against official U.S. Army Corps of Engineers (USACE) navigation information and returns one structured record. The record covers:
+Give a river route as a list of lat/lon points and get every USACE lock and navigation notice on it, in route order:
+
+- **Data returned:** each lock on the route, with vessels pending, vessels locking, the reported 4-hour average delay, lockages in the last 24 hours, stall stoppages, gauges and a freshness label. Also lock closures and other navigation notices whose official geometry crosses the route, plus nearby notices without published geometry (listed separately, never treated as no match).
+- **Official sources:** USACE Lock Performance Monitoring System (LPMS), USACE Notices to Navigation Interests (NTNI), USACE Locks and Civil Works district layers.
+- **Freshness:** LPMS lock data is reused for at most 5 minutes and the notice lists for at most 15. Each lock report includes the LPMS entry time.
+- **History:** current and upcoming notices; lock activity for the last 24 hours. No longer archive.
+
+## Example output (Ohio River, Pittsburgh toward Wheeling, checked 2026-10-09)
+
+| Lock | River mile | Vessels pending | Reported avg delay (min) | Freshness |
+|---|---|---|---|---|
+| Emsworth L&D | 6.2 | 1 | 16 | current |
+| Dashields L&D | 13.3 | 1 | 36 | current |
+| Montgomery L&D | 31.7 | 0 | 0 | current |
+| New Cumberland L&D | 54.4 | 0 | 0 | current |
+
+| Notice | Status | Start | End |
+|---|---|---|---|
+| Montgomery L/D, Mile 31.7, closure of 600-ft primary chamber | active | 2026-06-12 | not stated |
+| Montgomery L/D, Mile 31.7, closure of 360-ft auxiliary chamber | active | 2025-03-03 | not stated |
+| Pike Island L&D, Mile 84.2, intermittent auxiliary chamber closures | upcoming | 2026-10-12 | 2026-10-16 |
+
+## How to use it
+
+1. Enter the **route** as two or more lat/lon points that follow the river. The prefilled example runs from Pittsburgh down the Ohio River.
+2. Optional: **corridorNm** (default 1 nm) and **atTime** (default now).
+3. Click **Start**. Read `locks` and `notices`, or `constraints` for both in route order.
+
+## What the record contains
 
 - **Navigation notices (NTNI)** whose published geometry intersects the route corridor, with official text (verbatim, cut at about 1,000 characters when longer, with `officialTextTruncated` and `officialTextLength`), temporal status and route position.
 - **USACE locks** within the corridor, in route order, with the official river and lock codes, river mile and chambers.
@@ -60,3 +88,8 @@ The record opens with `status`, `summary` (confirmed match count, unverified not
 ```json
 {"route": [{"lat": 40.4425, "lon": -80.015}, {"lat": 40.5263, "lon": -80.6275}], "corridorNm": 1, "atTime": "2026-10-13T15:00:00Z"}
 ```
+
+## FAQ
+
+- **Which rivers have lock queue data?** Rivers where LPMS publishes it, such as the Ohio in the example above. Where LPMS publishes none (for example the Columbia and Snake), locks are listed with `not_published_for_river`.
+- **Is this a passage or safety decision?** No. See "What it does not do".
