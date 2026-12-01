@@ -242,25 +242,42 @@ class Query(Out):
 
 
 class Result(Out):
-    schema_version: str = SCHEMA_VERSION
-    status: ResultStatus
-    summary: Summary | None = None
-    billing: Billing
-    coverage: Coverage | None = None
-    query: Query
-    checked_at: str
-    at_time: str
-    constraints: list[dict[str, Any]] = []
-    locks: list[Lock] = []
-    notices: list[Notice] = []
-    unverified_location_notices: list[UnverifiedNoticeBrief] = []
-    unverified_notice_listing: UnverifiedNoticeListing | None = None
+    schema_version: str = Field(default=SCHEMA_VERSION, description="Output schema version.")
+    status: ResultStatus = Field(
+        description="success, partial (a source failed; see coverage), invalid_input or source_unavailable."
+    )
+    summary: Summary | None = Field(default=None, description="Counts of matched notices and locks on the route.")
+    billing: Billing = Field(description="Whether this run was charged, the event name and the reason.")
+    coverage: Coverage | None = Field(
+        default=None,
+        description="Per-source status (NTNI, Corps Locks, LPMS), so an outage is never read as no notices.",
+    )
+    query: Query = Field(description="Route corridor width, route length and point count.")
+    checked_at: str = Field(description="When the official USACE sources were queried (ISO 8601, UTC).")
+    at_time: str = Field(description="Time the notices were evaluated against (ISO 8601).")
+    constraints: list[dict[str, Any]] = Field(
+        default=[], description="Locks and geometry-confirmed notices in route order, one list for agents."
+    )
+    locks: list[Lock] = Field(
+        default=[], description="USACE locks in the corridor with LPMS queue, delay and lockage data where reported."
+    )
+    notices: list[Notice] = Field(
+        default=[],
+        description="Active or upcoming NTNI navigation notices whose published geometry meets the corridor.",
+    )
+    unverified_location_notices: list[UnverifiedNoticeBrief] = Field(
+        default=[],
+        description="Nearby active notices with no published geometry; location not verified, never a non-match.",
+    )
+    unverified_notice_listing: UnverifiedNoticeListing | None = Field(
+        default=None, description="Totals and per-district IDs for all unverified-location notices."
+    )
     full_record_key: str | None = Field(
         default=None,
         description="Key-value store record of this run with the uncut notice texts and every unverified notice.",
     )
-    errors: list[str] = []
-    disclaimer: str = DISCLAIMER
+    errors: list[str] = Field(default=[], description="Input or source error messages.")
+    disclaimer: str = Field(default=DISCLAIMER, description="Not navigational advice; consult official sources.")
     _full_unverified: list[UnverifiedLocationNotice] = PrivateAttr(default_factory=list)
     _full_texts: dict[int, str] = PrivateAttr(default_factory=dict)
 

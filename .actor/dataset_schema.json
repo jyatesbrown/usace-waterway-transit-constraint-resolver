@@ -1173,10 +1173,12 @@
     "properties": {
       "schemaVersion": {
         "default": "1.2",
+        "description": "Output schema version.",
         "title": "Schemaversion",
         "type": "string"
       },
       "status": {
+        "description": "success, partial (a source failed; see coverage), invalid_input or source_unavailable.",
         "enum": [
           "success",
           "partial",
@@ -1195,10 +1197,12 @@
             "type": "null"
           }
         ],
-        "default": null
+        "default": null,
+        "description": "Counts of matched notices and locks on the route."
       },
       "billing": {
-        "$ref": "#/$defs/Billing"
+        "$ref": "#/$defs/Billing",
+        "description": "Whether this run was charged, the event name and the reason."
       },
       "coverage": {
         "anyOf": [
@@ -1209,21 +1213,26 @@
             "type": "null"
           }
         ],
-        "default": null
+        "default": null,
+        "description": "Per-source status (NTNI, Corps Locks, LPMS), so an outage is never read as no notices."
       },
       "query": {
-        "$ref": "#/$defs/Query"
+        "$ref": "#/$defs/Query",
+        "description": "Route corridor width, route length and point count."
       },
       "checkedAt": {
+        "description": "When the official USACE sources were queried (ISO 8601, UTC).",
         "title": "Checkedat",
         "type": "string"
       },
       "atTime": {
+        "description": "Time the notices were evaluated against (ISO 8601).",
         "title": "Attime",
         "type": "string"
       },
       "constraints": {
         "default": [],
+        "description": "Locks and geometry-confirmed notices in route order, one list for agents.",
         "items": {
           "additionalProperties": true,
           "type": "object"
@@ -1233,6 +1242,7 @@
       },
       "locks": {
         "default": [],
+        "description": "USACE locks in the corridor with LPMS queue, delay and lockage data where reported.",
         "items": {
           "$ref": "#/$defs/Lock"
         },
@@ -1241,6 +1251,7 @@
       },
       "notices": {
         "default": [],
+        "description": "Active or upcoming NTNI navigation notices whose published geometry meets the corridor.",
         "items": {
           "$ref": "#/$defs/Notice"
         },
@@ -1249,6 +1260,7 @@
       },
       "unverifiedLocationNotices": {
         "default": [],
+        "description": "Nearby active notices with no published geometry; location not verified, never a non-match.",
         "items": {
           "$ref": "#/$defs/UnverifiedNoticeBrief"
         },
@@ -1264,7 +1276,8 @@
             "type": "null"
           }
         ],
-        "default": null
+        "default": null,
+        "description": "Totals and per-district IDs for all unverified-location notices."
       },
       "fullRecordKey": {
         "anyOf": [
@@ -1281,6 +1294,7 @@
       },
       "errors": {
         "default": [],
+        "description": "Input or source error messages.",
         "items": {
           "type": "string"
         },
@@ -1289,6 +1303,7 @@
       },
       "disclaimer": {
         "default": "Official USACE information as retrieved; not navigational advice and not a passage, safety or clearance determination. Consult official current navigation information, the lockmaster and applicable operating procedures.",
+        "description": "Not navigational advice; consult official sources.",
         "title": "Disclaimer",
         "type": "string"
       }
